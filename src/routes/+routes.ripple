@@ -1,0 +1,15 @@
+import { RouterProvider, Route } from '@/core/router.ripple';
+import { MainPage } from '@/routes/main.ripple';
+import { AboutPage } from '@/routes/about.ripple';
+
+export component Routes() {
+	<RouterProvider>
+		<header>
+			<a href='/main'>{'Main'}</a>
+			{'|'}
+			<a href='/about'>{'About'}</a>
+		</header>
+		<Route path='/main'><MainPage /></Route>
+		<Route path='/about'><AboutPage /></Route>
+	</RouterProvider>
+}

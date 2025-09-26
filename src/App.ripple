@@ -1,0 +1,5 @@
+import { Routes } from '@/routes/+routes.ripple';
+
+export component App() {
+	<Routes />
+}

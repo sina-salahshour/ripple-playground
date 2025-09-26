@@ -1,0 +1,83 @@
+import type { Component, PropsWithChildren } from 'ripple';
+import { createContext, track } from 'ripple';
+
+const routerContext = createContext(null);
+
+export const useRouter = () => {
+	const router = routerContext.get();
+
+	if (!router) {
+		throw new Error('useRouter must be used within a RouterProvider');
+	}
+
+	return router;
+};
+
+export component RouterProvider(props: PropsWithChildren) {
+	let currentPath = track(window.location.pathname);
+
+	function handlePathChange() {
+		@currentPath = window.location.pathname;
+	}
+
+	window.addEventListener('popstate', () => {
+		handlePathChange();
+	});
+	window.addEventListener('click', event => {
+		const target = event.target as HTMLAnchorElement;
+
+		if (target.tagName === 'A' && target.href.startsWith(window.location.origin)) {
+			event.preventDefault();
+			window.history.pushState(null, '', target.href);
+			handlePathChange();
+		}
+	});
+
+	function routerPush(path: string) {
+		window.history.pushState(null, '', path);
+		handlePathChange();
+	}
+	function replacePath(path: string) {
+		window.history.replaceState(null, '', path);
+		handlePathChange();
+	}
+	function back() {
+		window.history.back();
+		handlePathChange();
+	}
+
+	function navigate(path: string | number, options: { replace?: boolean }) {
+		if (typeof path === 'number') {
+			window.history.go(path);
+		} else {
+			if (options != null && options.replace) {
+				replacePath(path);
+			} else {
+				routerPush(path);
+			}
+		}
+		handlePathChange();
+	}
+
+	const router = {
+		currentPath,
+		navigate,
+		back,
+		push: routerPush,
+		replace: replacePath,
+	};
+	routerContext.set(router);
+
+	<props.children />
+}
+
+interface RouteProps extends PropsWithChildren {
+	path: string;
+}
+export component Route(props: RouteProps) {
+	const router = useRouter();
+
+	if (router.@currentPath === props.path) {
+	<props.children />
+	} 
+}
